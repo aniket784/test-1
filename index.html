@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Nyruu - Valentine's Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@300;500&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #fff5f7;
+            overflow: hidden;
+            margin: 0;
+            user-select: none;
+        }
+
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #ffdee9 0%, #b5fffc 100%);
+        }
+
+        #basket {
+            position: absolute;
+            bottom: 20px;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            transition: transform 0.1s ease-out;
+            z-index: 10;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            transition: opacity 0.5s ease;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+        }
+
+        .btn-love {
+            background: #ff4d6d;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+            transition: all 0.3s;
+        }
+
+        .btn-love:hover {
+            transform: scale(1.05);
+            background: #ff758f;
+        }
+
+        #message-card {
+            max-width: 400px;
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 2px solid #ffccd5;
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            background: white;
+            border-radius: 50%;
+            animation: sparkle-anim 1s linear forwards;
+        }
+
+        @keyframes sparkle-anim {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Main Menu -->
+        <div id="start-screen" class="screen">
+            <div class="text-6xl mb-4">💖</div>
+            <h1 class="text-4xl md:text-5xl font-bold text-pink-600 mb-2 cursive">Happy Valentine's Day!</h1>
+            <p class="text-xl text-gray-700 mb-8">Ready for a surprise, <span class="text-pink-500 font-bold">Nyruu</span>?</p>
+            <button onclick="startGame()" class="btn-love text-xl">Enter Nyruu's Heart World</button>
+        </div>
+
+        <!-- Game HUD -->
+        <div id="hud" class="hidden absolute top-4 left-0 w-full px-6 flex justify-between items-center z-30">
+            <div class="bg-white/50 backdrop-blur px-4 py-2 rounded-full font-bold text-pink-600">
+                Score: <span id="score">0</span>/15
+            </div>
+            <div id="game-instruction" class="text-pink-400 italic font-medium animate-pulse">
+                Catch 15 hearts for Nancy!
+            </div>
+        </div>
+
+        <!-- The "Player" Basket -->
+        <div id="basket" class="hidden">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M50 85 C20 85, 10 60, 10 40 C10 20, 30 10, 50 30 C70 10, 90 20, 90 40 C90 60, 80 85, 50 85" fill="#ff4d6d" />
+                <text x="50" y="55" text-anchor="middle" fill="white" font-size="20" font-weight="bold">NYRUU</text>
+            </svg>
+        </div>
+
+        <!-- Surprise Letter Screen -->
+        <div id="letter-screen" class="screen hidden">
+            <div id="message-card" class="float-animation">
+                <div class="text-4xl mb-4">💌</div>
+                <h2 class="text-3xl cursive text-pink-600 mb-4">To my dearest Nancy...</h2>
+                <p id="dynamic-text" class="text-gray-700 leading-relaxed mb-6">
+                    Every moment with you feels like a dream. You're not just my girlfriend, you're my best friend and my favorite person in the world.
+                </p>
+                <button onclick="nextMessage()" id="next-btn" class="btn-love">Read more...</button>
+            </div>
+        </div>
+
+        <!-- Final Reward Screen -->
+        <div id="final-screen" class="screen hidden">
+            <div class="text-6xl mb-6">✨👑✨</div>
+            <h1 class="text-4xl cursive text-pink-600 mb-4">I Love You, Nyruu!</h1>
+            <p class="text-lg text-gray-600 mb-8">Nancy, you've caught all my hearts today, but you've had my real heart since the day we met.</p>
+            <div class="flex gap-4">
+                <button onclick="restartGame()" class="text-pink-500 underline">Play Again</button>
+            </div>
+            <div id="confetti-container" class="mt-8 flex gap-2">
+                🌸 🎀 💖 🍭 🦄 🍦
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let gameActive = false;
+        let basketX = window.innerWidth / 2 - 40;
+        const basket = document.getElementById('basket');
+        const gameContainer = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score');
+        
+        const messages = [
+            "Nyruu, you are the most amazing woman I've ever known. Your smile brightens up my darkest days.",
+            "I love how we can talk for hours or just sit in silence and still feel perfectly connected.",
+            "Nancy, thank you for being you. For your kindness, your laughter, and your beautiful soul.",
+            "Happy Valentine's Day, my love! You're the best thing that ever happened to me. ❤️"
+        ];
+        let messageIndex = 0;
+
+        // Initialize basket position
+        basket.style.left = basketX + 'px';
+
+        // Mouse/Touch movement
+        const moveHandler = (e) => {
+            if (!gameActive) return;
+            const x = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            basketX = x - 40;
+            // Bounds
+            if (basketX < 0) basketX = 0;
+            if (basketX > window.innerWidth - 80) basketX = window.innerWidth - 80;
+            basket.style.left = basketX + 'px';
+        };
+
+        window.addEventListener('mousemove', moveHandler);
+        window.addEventListener('touchmove', moveHandler);
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            basket.classList.remove('hidden');
+            score = 0;
+            scoreDisplay.innerText = score;
+            gameActive = true;
+            spawnHeart();
+        }
+
+        function spawnHeart() {
+            if (!gameActive) return;
+
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = ['❤️', '💖', '💝', '💕', '🌸'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * (window.innerWidth - 40) + 'px';
+            heart.style.top = '-50px';
+            gameContainer.appendChild(heart);
+
+            let top = -50;
+            const speed = 3 + Math.random() * 4;
+
+            const fall = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(fall);
+                    heart.remove();
+                    return;
+                }
+
+                top += speed;
+                heart.style.top = top + 'px';
+
+                // Collision detection
+                const hb = heart.getBoundingClientRect();
+                const bb = basket.getBoundingClientRect();
+
+                if (hb.bottom > bb.top && hb.left < bb.right && hb.right > bb.left && hb.top < bb.bottom) {
+                    catchHeart(heart);
+                    clearInterval(fall);
+                }
+
+                if (top > window.innerHeight) {
+                    clearInterval(fall);
+                    heart.remove();
+                }
+            }, 20);
+
+            // Spawn next heart
+            setTimeout(spawnHeart, 800 - (score * 20));
+        }
+
+        function catchHeart(heartElem) {
+            score++;
+            scoreDisplay.innerText = score;
+            createSparkle(heartElem.offsetLeft, heartElem.offsetTop);
+            heartElem.remove();
+
+            if (score >= 15) {
+                winGame();
+            }
+        }
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            sparkle.style.width = '40px';
+            sparkle.style.height = '40px';
+            gameContainer.appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 1000);
+        }
+
+        function winGame() {
+            gameActive = false;
+            basket.classList.add('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('letter-screen').classList.remove('hidden');
+        }
+
+        function nextMessage() {
+            messageIndex++;
+            if (messageIndex < messages.length) {
+                const textElem = document.getElementById('dynamic-text');
+                textElem.style.opacity = 0;
+                setTimeout(() => {
+                    textElem.innerText = messages[messageIndex];
+                    textElem.style.opacity = 1;
+                    if (messageIndex === messages.length - 1) {
+                        document.getElementById('next-btn').innerText = "See your surprise";
+                    }
+                }, 300);
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('letter-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+            createConfetti();
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.className = 'absolute text-2xl pointer-events-none z-50';
+                    c.innerHTML = ['✨', '🎈', '❤️', '🎉'][Math.floor(Math.random() * 4)];
+                    c.style.left = Math.random() * 100 + 'vw';
+                    c.style.top = '-50px';
+                    gameContainer.appendChild(c);
+
+                    let y = -50;
+                    let x = parseFloat(c.style.left);
+                    let sinFactor = Math.random() * 2;
+
+                    const interval = setInterval(() => {
+                        y += 3;
+                        c.style.top = y + 'px';
+                        c.style.left = (x + Math.sin(y / 30) * 20) + 'px';
+                        if (y > window.innerHeight) {
+                            clearInterval(interval);
+                            c.remove();
+                        }
+                    }, 20);
+                }, i * 100);
+            }
+        }
+
+        function restartGame() {
+            messageIndex = 0;
+            document.getElementById('dynamic-text').innerText = messages[0];
+            document.getElementById('next-btn').innerText = "Read more...";
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
